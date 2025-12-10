@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Medical Textbook Finder</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:Segoe UI,Roboto,sans-serif;
+      background:#f8f9fa;
+      color:#222;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+    .container{
+      max-width:1200px;
+      margin:auto;
+      padding:20px;
+    }
+    #loginPage, #registerPage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg,#3498db,#2c3e50);
+      z-index: 10000;
+      padding: 0;
+    }
+    .auth-box {
+      background: white;
+      padding: 35px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+      margin: 0;
+    }
+    .auth-box h2{
+      text-align:center;
+      margin-bottom:10px;
+      font-size:1.9rem;
+      color:#2c3e50;
+    }
+    .auth-box p{
+      text-align:center;
+      margin-bottom:20px;
+      color:#747d8c;
+    }
+    .form-group{
+      margin-bottom:20px;
+    }
+    .form-group label{
+      font-weight:600;
+      margin-bottom:5px;
+      display:block;
+    }
+    .form-group input{
+      width:100%;
+      padding:12px;
+      border:1px solid #ddd;
+      border-radius:8px;
+      font-size:1rem;
+      transition:0.25s;
+    }
+    .form-group input:focus{
+      border-color:#3498db;
+      outline:none;
+      box-shadow:0 0 0 3px rgba(52,152,219,0.25);
+    }
+    .btn{
+      padding:14px;
+      background:#3498db;
+      color:white;
+      width:100%;
+      border:none;
+      font-size:1rem;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      transition:0.25s;
+    }
+    .btn:hover{background:#2980b9}
+    .link-btn{
+      margin-top:15px;
+      text-align:center;
+      display:block;
+      cursor:pointer;
+      color:#0652DD;
+      font-weight:600;
+    }
+    #mainApp{display:none;}
+    header{
+      background:white;
+      padding:25px;
+      border-radius:12px;
+      box-shadow:0 4px 20px rgba(0,0,0,0.07);
+      margin-bottom:30px;
+    }
+    header h1{
+      font-size:2rem;
+      color:#2c3e50;
+      margin-bottom:8px;
+    }
+    .subtitle{
+      color:#57606f;
+      font-size:1rem;
+    }
+    .search-container{
+      background:white;
+      padding:25px;
+      border-radius:10px;
+      box-shadow:0 4px 20px rgba(0,0,0,0.07);
+      margin-bottom:30px;
+    }
+    .search-box{
+      display:flex;
+      gap:12px;
+    }
+    #searchInput{
+      flex:1;
+      padding:14px;
+      font-size:1rem;
+      border-radius:8px;
+      border:1px solid #ddd;
+    }
+    .suggestions{
+      margin-top:16px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .suggestion{
+      background:#ecf0f1;
+      padding:8px 14px;
+      border-radius:20px;
+      font-size:0.9rem;
+      cursor:pointer;
+      transition:0.25s;
+    }
+    .suggestion:hover{
+      background:#3498db;
+      color:white;
+    }
+    .book-list{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+      gap:20px;
+    }
+    .book{
+      background:white;
+      border-radius:12px;
+      padding:20px;
+      border-top:4px solid #3498db;
+      box-shadow:0 4px 12px rgba(0,0,0,0.05);
+      display:flex;
+      flex-direction:column;
+    }
+    .book h3{margin-bottom:10px}
+    .subject-badge{
+      background:#3498db;
+      color:white;
+      padding:5px 10px;
+      border-radius:6px;
+      display:inline-block;
+      margin-bottom:6px;
+      font-size:0.85rem;
+    }
+    .open-btn{
+      margin-top:auto;
+      background:#2ecc71;
+      padding:12px;
+      border-radius:8px;
+      border:none;
+      cursor:pointer;
+      color:white;
+      font-weight:600;
+      transition:0.25s;
+    }
+    .open-btn:hover{background:#27ae60}
+    #ratingPopup{
+      position:fixed;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      background:white;
+      padding:25px;
+      border-radius:12px;
+      width:90%;
+      max-width:350px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.25);
+      display:none;
+      z-index:10000;
+    }
+    #ratingPopup h3{text-align:center;margin-bottom:15px}
+    #popupStars{
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      margin:10px 0;
+    }
+    #popupStars span{
+      font-size:2rem;
+      color:#ccc;
+      cursor:pointer;
+    }
+    #popupStars span.active{
+      color:#f1c40f;
+    }
+    #chatIcon{
+      position:fixed;
+      bottom:25px;
+      right:25px;
+      background:#3498db;
+      color:white;
+      width:58px;
+      height:58px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:28px;
+      cursor:pointer;
+      z-index:9999;
+    }
+    #chatWindow{
+      display:none;
+      flex-direction:column;
+      position:fixed;
+      bottom:95px;
+      right:25px;
+      width:320px;
+      background:white;
+      border-radius:12px;
+      box-shadow:0 5px 30px rgba(0,0,0,0.2);
+      overflow:hidden;
+      z-index:9999;
+    }
+    #chatHeader{
+      padding:12px;
+      text-align:center;
+      background:#3498db;
+      color:white;
+      font-weight:600;
+    }
+    #chatMessages{
+      height:280px;
+      overflow-y:auto;
+      padding:10px;
+    }
+    .userMsg,.botMsg{
+      padding:10px 14px;
+      border-radius:12px;
+      margin:6px 0;
+      max-width:80%;
+    }
+    .userMsg{
+      background:#d0ebff;
+      align-self:flex-end;
+    }
+    .botMsg{
+      background:#ecf0f1;
+      align-self:flex-start;
+    }
+    #chatInput{
+      width:100%;
+      border:none;
+      border-top:1px solid #ddd;
+      padding:12px;
+      font-size:1rem;
+    }
+    #chatMessages::-webkit-scrollbar{width:0}
+  </style>
+</head>
+<body>
+
+<!-- REGISTRATION PAGE -->
+<div id="registerPage" style="display:none;">
+  <div class="auth-box">
+    <h2>Create Account</h2>
+    <p>Register to continue</p>
+    <div class="form-group">
+      <label>Username</label>
+      <input id="regUser" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input id="regPass" type="password" />
+    </div>
+    <div class="form-group">
+      <label>Confirm Password</label>
+      <input id="regPass2" type="password" />
+    </div>
+    <button class="btn" id="registerBtn">Register</button>
+    <div class="link-btn" id="goLogin">Already have an account?</div>
+  </div>
+</div>
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="auth-box">
+    <h2>Medical Textbook Finder</h2>
+    <p>Login to continue</p>
+    <div class="form-group">
+      <label>Username</label>
+      <input id="loginUser" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input id="loginPass" type="password" />
+    </div>
+    <button class="btn" id="loginBtn">Log In</button>
+    <div class="link-btn" id="goRegister">Create an account</div>
+    <p style="margin-top:18px;text-align:center;">
+      Demo login: <b>demo / password123</b>
+    </p>
+  </div>
+</div>
+<!-- MAIN APP -->
+<div id="mainApp" class="container">
+  <header>
+    <h1>Medical Textbook Finder</h1>
+    <p class="subtitle">Smart search + recommended PDFs + AI help (offline)</p>
+  </header>
+  <div class="search-container">
+    <div class="search-box">
+      <input id="searchInput" placeholder="Search subject (e.g., Anatomy, Physiology)" />
+      <button class="btn" id="searchBtn" style="flex:none;width:180px;">Search</button>
+    </div>
+    <div id="suggestions" class="suggestions"></div>
+  </div>
+  <h2 style="margin-bottom:10px;">Recommended Textbooks</h2>
+  <div id="recommendedList" class="book-list"></div>
+  <h2 style="margin:25px 0 10px;">Search Results</h2>
+  <div id="bookList" class="book-list"></div>
+</div>
+<!-- RATING POPUP -->
+<div id="ratingPopup" style="display:none;">
+  <h3>Rate this Textbook</h3>
+  <div id="popupStars"></div>
+</div>
+<!-- CHATBOT -->
+<div id="chatIcon">💬</div>
+<div id="chatWindow" style="display:none;">
+  <div id="chatHeader">AI Assistant</div>
+  <div id="chatMessages"></div>
+  <input id="chatInput" placeholder="Ask something..." />
+</div>
+
+<script>
+// ======= Local Storage Helpers =======
+function readJSON(key, fallback = {}) {
+  try { const val = localStorage.getItem(key); return val ? JSON.parse(val) : fallback; }
+  catch (e) { return fallback; }
+}
+function saveJSON(key, obj) {
+  try { localStorage.setItem(key, JSON.stringify(obj)); }
+  catch (e) {}
+}
+const datasetWithLinks = {
+  "Anatomy": [
+    { id: "anatomy-intro-notes", title: "Intro to Anatomy — Lecture Notes (SD Miramar 2024)", link: "https://sdmiramar.edu/sites/default/files/2024-01/%231%20Intro%20to%20Anatomy%20Lecture%20Notes.pdf" },
+    { id: "grays-1918", title: "Gray's Anatomy (public domain / HTML)", link: "https://www.bartleby.com/107/" },
+    { id: "anatomy-openstax", title: "Anatomy & Physiology (OpenStax)", link: "https://openstax.org/books/anatomy-and-physiology/pages/about" }
+  ],
+  "Biochemistry": [
+    { id: "biochem-satyanarayana", title: "Biochemistry by U. Satyanarayana (Archive.org)", link: "https://archive.org/details/BiochemistryByU.satyanarayana/page/n13/mode/2up" },
+    { id: "harper-ncbi", title: "Harper's Biochemistry (excerpts at NCBI)", link: "https://www.ncbi.nlm.nih.gov/books/NBK21154/" },
+    { id: "biochem-libre", title: "Biochemistry (LibreTexts)", link: "https://bio.libretexts.org/Bookshelves/Biochemistry" }
+  ],
+  "Community Medicine": [
+      { id: "comm-shortnotes", title: "Short Notes in Community Medicine – PVD Shetty (Scribd)", link: "https://www.scribd.com/document/769035144/Short-Notes-in-Community-Medicine-PVD-SHETTY" },
+      { id: "comm-opentext", title: "Community & Public Health (Open Textbooks)", link: "https://open.umn.edu/opentextbooks/subjects/public-health" }
+  ],
+  "Dermatology": [
+      { id: "derm-handbook", title: "Dermatology Handbook — BAD 3rd Edition (PDF)", link: "https://cdn.bad.org.uk/uploads/2021/12/29200247/Derm_Handbook_3rd-Edition-_Nov_2020-FINAL.pdf" },
+      { id: "derm-libre", title: "Dermatology resources / lecture notes (open)", link: "https://dermnetnz.org/topics" }
+  ],
+  "Medicine": [
+      { id: "harrison-ncbi", title: "Harrison-like Internal Medicine Excerpts (NCBI Bookshelf)", link: "https://www.ncbi.nlm.nih.gov/books/NBK441857/" },
+      { id: "kumar-clark", title: "Kumar & Clark — Clinical Medicine (info/excerpts)", link: "https://www.elsevier.com/books/kumar-and-clark-clinical-medicine" }
+  ],
+  "Microbiology": [
+      { id: "micro-libre", title: "Microbiology (LibreTexts)", link: "https://microbiology.libretexts.org/" },
+      { id: "micro-ncbi", title: "Clinical Microbiology (NCBI resources)", link: "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7154412/" }
+  ],
+  "Orthopedics": [
+      { id: "ortho-lecture", title: "Orthopedics lecture notes (Royal Children's Hospital guides)", link: "https://www.rch.org.au/clinicalguide/guideline_index/Orthopaedics/" }
+  ],
+  "Ophthalmology": [
+      { id: "ophtha-ncbi", title: "Ophthalmology (NCBI overview)", link: "https://www.ncbi.nlm.nih.gov/books/NBK279008/" }
+  ],
+  "Pathology": [
+      { id: "robbins-ncbi", title: "Robbins Basic Pathology (excerpts at NCBI)", link: "https://www.ncbi.nlm.nih.gov/books/NBK279396/" }
+  ],
+  "Pediatrics": [
+      { id: "nelson-excerpt", title: "Nelson Textbook of Pediatrics (selected chapters)", link: "https://www.ncbi.nlm.nih.gov/books/NBK459455/" }
+  ],
+  "Pharmacology": [
+      { id: "pharma-libre", title: "Pharmacology (LibreTexts / open resources)", link: "https://pharmacology.med.ubc.ca/teaching-resources/online-textbook/" },
+      { id: "rang-dale-info", title: "Rang & Dale — Pharmacology (info & excerpts)", link: "https://www.ranganddale.com/" }
+  ],
+  "Physiology": [
+      { id: "guyton-hall", title: "Textbook of Medical Physiology (Hall) sample PDF", link: "https://faculty.ksu.edu.sa/sites/default/files/hall_textbook_of_medical_physiology.pdf" },
+      { id: "physio-open", title: "Physiology resources (OpenStax / LibreTexts)", link: "https://openstax.org/subjects/biology" }
+  ],
+  "Psychiatry": [
+      { id: "psych-ncbi", title: "Psychiatry resources (NCBI)", link: "https://www.ncbi.nlm.nih.gov/books/NBK538496/" }
+  ],
+  "Surgery": [
+      { id: "surgery-who", title: "Surgery: Essential Resources (WHO)", link: "https://www.who.int/publications/i/item/surgical-care/" },
+      { id: "bailey-love", title: "Bailey & Love (info / excerpts)", link: "https://www.elsevier.com/books/bailey-and-loves-short-practice-of-surgery" }
+  ]
+};
+const LS_USERS = "mtf_users_final_v1";
+const LS_PROFILES = "mtf_profiles_final_v1";
+const LS_BEHAVIOR = "mtf_behavior_final_v1";
+const registerPage = document.getElementById("registerPage");
+const loginPage = document.getElementById("loginPage");
+const mainApp = document.getElementById("mainApp");
+const regUser = document.getElementById("regUser");
+const regPass = document.getElementById("regPass");
+const regPass2 = document.getElementById("regPass2");
+const registerBtn = document.getElementById("registerBtn");
+const goLogin = document.getElementById("goLogin");
+const loginUser = document.getElementById("loginUser");
+const loginPass = document.getElementById("loginPass");
+const loginBtn = document.getElementById("loginBtn");
+const goRegister = document.getElementById("goRegister");
+const searchInput = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+const suggestionsEl = document.getElementById("suggestions");
+const bookList = document.getElementById("bookList");
+const recommendedList = document.getElementById("recommendedList");
+const ratingPopup = document.getElementById("ratingPopup");
+const popupStars = document.getElementById("popupStars");
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+// --- AUTH ---
+registerBtn.addEventListener("click", () => {
+  const u = (regUser.value || "").trim();
+  const p = regPass.value || "";
+  const p2 = regPass2.value || "";
+  if (!u || !p) { alert("Please enter a username and password."); return; }
+  if (p !== p2) { alert("Passwords do not match."); return; }
+  const users = readJSON(LS_USERS, {});
+  if (users[u]) { alert("Username already exists. Choose another."); return; }
+  users[u] = p;
+  saveJSON(LS_USERS, users);
+  const profiles = readJSON(LS_PROFILES, {});
+  profiles[u] = { createdAt: new Date().toISOString(), interests: [], year: "" };
+  saveJSON(LS_PROFILES, profiles);
+  alert("Registered! Please login.");
+  registerPage.style.display = "none";
+  loginPage.style.display = "block";
+});
+goLogin.addEventListener("click", () => {
+  registerPage.style.display = "none";
+  loginPage.style.display = "block";
+});
+goRegister.addEventListener("click", () => {
+  loginPage.style.display = "none";
+  registerPage.style.display = "block";
+});
+loginBtn.addEventListener("click", () => {
+  const u = (loginUser.value || "").trim();
+  const p = loginPass.value || "";
+  const users = readJSON(LS_USERS, {});
+  if ((u === "demo" && p === "password123") || users[u] === p) {
+    window.currentUser = u;
+    loginPage.style.display = "none";
+    registerPage.style.display = "none";
+    mainApp.style.display = "block";
+    postLoginSetup(u);
+  } else {
+    alert("Invalid credentials. Use demo/password123 or register.");
+  }
+});
+function postLoginSetup(username) {
+  const profiles = readJSON(LS_PROFILES, {});
+  if (!profiles[username]) {
+    profiles[username] = { createdAt: new Date().toISOString(), interests: [], year: "" };
+    saveJSON(LS_PROFILES, profiles);
+  }
+  renderSuggestions();
+  showRecommendations(username);
+  displayBooksForSubject("Anatomy"); // initial view
+}
+function renderSuggestions() {
+  suggestionsEl.innerHTML = "";
+  Object.keys(datasetWithLinks).forEach(subject => {
+    const el = document.createElement("div");
+    el.className = "suggestion";
+    el.textContent = subject;
+    el.addEventListener("click", () => {
+      searchInput.value = subject;
+      displayBooksForSubject(subject);
+    });
+    suggestionsEl.appendChild(el);
+  });
+}
+function findClosestSubject(input) {
+  if (!input) return null;
+  const q = input.toLowerCase().trim();
+  for (const s of Object.keys(datasetWithLinks)) {
+    if (s.toLowerCase() === q) return s;
+  }
+  for (const s of Object.keys(datasetWithLinks)) {
+    if (s.toLowerCase().includes(q)) return s;
+  }
+  const key = q.slice(0, 3);
+  for (const s of Object.keys(datasetWithLinks)) {
+    if (s.toLowerCase().startsWith(key)) return s;
+  }
+  return null;
+}
+function displayBooksForSubject(subject) {
+  bookList.innerHTML = "";
+  if (!subject || !datasetWithLinks[subject]) {
+    const noRes = document.createElement("div");
+    noRes.className = "book";
+    noRes.innerHTML = `<div class="subject-badge">No results</div><p>No textbooks found for "<strong>${escapeHtml(searchInput.value)}</strong>". Try a suggestion above.</p>`;
+    bookList.appendChild(noRes);
+    return;
+  }
+  const books = datasetWithLinks[subject];
+  books.forEach(book => {
+    const card = document.createElement("div");
+    card.className = "book";
+    card.innerHTML = `
+      <div class="subject-badge">${escapeHtml(subject)}</div>
+      <h3>${escapeHtml(book.title)}</h3>
+      <p style="color:#57606f;margin-top:6px">Open the resource (PDF / page) using the link below.</p>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <button class="open-btn" data-link="${escapeHtml(book.link)}" data-id="${escapeHtml(book.id)}">Open PDF / Resource</button>
+        <div class="rating" data-bookid="${escapeHtml(book.id)}" aria-hidden="true" style="margin-left:auto"></div>
+      </div>
+    `;
+    bookList.appendChild(card);
+  });
+  document.querySelectorAll(".open-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+        const link = btn.getAttribute("data-link");
+        const id = btn.getAttribute("data-id");
+        window.open(link, "_blank");
+        recordOpen(id);
+        setTimeout(() => showRatingPopup(id), 800);
+        showRecommendations(window.currentUser || "demo");
+    });
+  });
+  document.querySelectorAll(".rating").forEach(rEl => {
+    const bookId = rEl.getAttribute("data-bookid");
+    const avg = getAverageRating(bookId);
+    rEl.innerHTML = [1,2,3,4,5].map(i => `<span style="color:${i <= avg ? '#f1c40f' : '#ddd'}">★</span>`).join('');
+  });
+}
+searchBtn.addEventListener("click", () => {
+  const q = (searchInput.value || "").trim();
+  if (!q) { displayBooksForSubject("Anatomy"); return; }
+  const subj = findClosestSubject(q);
+  if (subj) displayBooksForSubject(subj); else alert("No close match for that subject. Try a suggestion from the list.");
+});
+searchInput.addEventListener("keyup", (e) => { if (e.key === "Enter") searchBtn.click(); });
+function recordOpen(bookId) {
+  const behavior = readJSON(LS_BEHAVIOR, {});
+  if (!behavior[bookId]) behavior[bookId] = { opens: 0, ratings: [] };
+  behavior[bookId].opens = (behavior[bookId].opens || 0) + 1;
+  saveJSON(LS_BEHAVIOR, behavior);
+}
+function addRating(bookId, rating) {
+  const behavior = readJSON(LS_BEHAVIOR, {});
+  if (!behavior[bookId]) behavior[bookId] = { opens: 0, ratings: [] };
+  behavior[bookId].ratings = behavior[bookId].ratings || [];
+  behavior[bookId].ratings.push(Number(rating));
+  saveJSON(LS_BEHAVIOR, behavior);
+  document.querySelectorAll(`.rating[data-bookid="${bookId}"]`).forEach(el => {
+    const avg = getAverageRating(bookId);
+    el.innerHTML = [1,2,3,4,5].map(i => `<span style="color:${i <= avg ? '#f1c40f' : '#ddd'}">★</span>`).join('');
+  });
+  showRecommendations(window.currentUser || "demo");
+}
+function getAverageRating(bookId) {
+  const behavior = readJSON(LS_BEHAVIOR, {});
+  const stats = behavior[bookId];
+  if (!stats || !stats.ratings || stats.ratings.length === 0) return 0;
+  const sum = stats.ratings.reduce((a,b) => a + b, 0);
+  return Math.round(sum / stats.ratings.length);
+}
+let currentRatingTarget = null;
+function showRatingPopup(bookId) {
+  currentRatingTarget = bookId;
+  popupStars.innerHTML = [1,2,3,4,5].map(n => `<span data-v="${n}" style="color:#ddd;cursor:pointer">★</span>`).join('');
+  ratingPopup.style.display = "block";
+  popupStars.querySelectorAll("span").forEach(span => {
+    span.addEventListener("click", () => {
+      const v = Number(span.getAttribute("data-v"));
+      popupStars.querySelectorAll("span").forEach(s => {
+        const sv = Number(s.getAttribute("data-v"));
+        s.style.color = sv <= v ? '#f1c40f' : '#ddd';
+      });
+      if (currentRatingTarget) {
+        addRating(currentRatingTarget, v);
+        alert(`Thanks! You rated this book ${v} star${v>1?'s':''}.`);
+        ratingPopup.style.display = "none";
+        currentRatingTarget = null;
+      }
+    });
+  });
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    ratingPopup.style.display = "none";
+    currentRatingTarget = null;
+  }
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#ratingPopup") && !e.target.closest(".open-btn") && ratingPopup.style.display === "block") {
+    ratingPopup.style.display = "none";
+    currentRatingTarget = null;
+  }
+});
+function showRecommendations(username) {
+  recommendedList.innerHTML = "";
+  const behavior = readJSON(LS_BEHAVIOR, {});
+  const scored = [];
+  Object.entries(datasetWithLinks).forEach(([subject, books]) => {
+    books.forEach(b => {
+      const stats = behavior[b.id] || { opens: 0, ratings: [] };
+      const avgRating = (stats.ratings && stats.ratings.length) ? (stats.ratings.reduce((a,c) => a+c, 0) / stats.ratings.length) : 0;
+      const score = Math.log(1 + (stats.opens || 0)) + avgRating;
+      scored.push({ book: b, subject, score });
+    });
+  });
+  scored.sort((a,b) => b.score - a.score);
+  let picks = scored.length ? scored.slice(0, 8) : [
+    {book: datasetWithLinks['Anatomy'][0], subject: 'Anatomy', score:0},
+    {book: datasetWithLinks['Physiology'] ? datasetWithLinks['Physiology'][0] : datasetWithLinks['Biochemistry'][0], subject: 'Physiology', score:0},
+    {book: datasetWithLinks['Biochemistry'][0], subject: 'Biochemistry', score:0},
+    {book: datasetWithLinks['Medicine'][0], subject: 'Medicine', score:0},
+    {book: datasetWithLinks['Pathology'][0], subject: 'Pathology', score:0},
+    {book: datasetWithLinks['Pharmacology'][0], subject: 'Pharmacology', score:0},
+    {book: datasetWithLinks['Surgery'][0], subject: 'Surgery', score:0},
+    {book: datasetWithLinks['Pediatrics'][0], subject: 'Pediatrics', score:0}
+  ];
+  picks.slice(0,8).forEach(p => {
+    const div = document.createElement("div");
+    div.className = "book";
+    div.innerHTML = `
+      <div class="subject-badge">${escapeHtml(p.subject)}</div>
+      <h3>${escapeHtml(p.book.title)}</h3>
+      <p style="color:#57606f;margin-top:6px">Recommended — popularity score: ${Number(p.score).toFixed(2)}</p>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <button class="open-btn" data-link="${escapeHtml(p.book.link)}" data-id="${escapeHtml(p.book.id)}">Open PDF / Resource</button>
+        <div class="rating" data-bookid="${escapeHtml(p.book.id)}" style="margin-left:auto"></div>
+      </div>
+    `;
+    recommendedList.appendChild(div);
+  });
+  recommendedList.querySelectorAll(".open-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const link = btn.getAttribute("data-link");
+      const id = btn.getAttribute("data-id");
+      window.open(link, "_blank");
+      recordOpen(id);
+      setTimeout(() => showRatingPopup(id), 700);
+      showRecommendations(window.currentUser || "demo");
+    });
+  });
+  recommendedList.querySelectorAll(".rating").forEach(rEl => {
+    const bookId = rEl.getAttribute("data-bookid");
+    const avg = getAverageRating(bookId);
+    rEl.innerHTML = [1,2,3,4,5].map(i => `<span style="color:${i <= avg ? '#f1c40f' : '#ddd'}">★</span>`).join('');
+  });
+}
+(function init() {
+  const users = readJSON(LS_USERS, {});
+  if (!users["demo"]) {
+    users["demo"] = "password123";
+    saveJSON(LS_USERS, users);
+  }
+  const profiles = readJSON(LS_PROFILES, {});
+  if (!profiles["demo"]) {
+    profiles["demo"] = { createdAt: new Date().toISOString(), interests: ["Anatomy","Physiology"], year: "1st year MBBS" };
+    saveJSON(LS_PROFILES, profiles);
+  }
+  registerPage.style.display = "none";
+  loginPage.style.display = "block";
+  mainApp.style.display = "none";
+})();
+const chatIcon = document.getElementById("chatIcon");
+const chatWindow = document.getElementById("chatWindow");
+const chatMessages = document.getElementById("chatMessages");
+const chatInput = document.getElementById("chatInput");
+chatIcon.addEventListener("click", () => {
+  const isOpen = chatWindow.style.display === "flex";
+  chatWindow.style.display = isOpen ? "none" : "flex";
+  if (!isOpen) {
+    chatInput.focus();
+    addBotMessage("Hi — I'm the offline assistant. Ask about textbooks, request recommendations (e.g., 'recommend for 1st year anatomy'), or ask short medical Qs.");
+  }
+});
+function addUserMessage(text) {
+  const d = document.createElement("div");
+  d.className = "userMsg";
+  d.textContent = text;
+  chatMessages.appendChild(d);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+function addBotMessage(text) {
+  const d = document.createElement("div");
+  d.className = "botMsg";
+  d.textContent = text;
+  chatMessages.appendChild(d);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+const faqSnippets = [
+  { triggers: ["what is tachycardia","tachycardia"], reply: "Tachycardia: resting heart rate >100 bpm. Causes include fever, anemia, anxiety, hyperthyroidism, arrhythmias. Evaluate clinically and consider ECG." },
+  { triggers: ["heart murmur","murmur"], reply: "A heart murmur is an extra sound during heartbeats caused by turbulent blood flow. Some murmurs are benign; pathological murmurs need echocardiography." },
+  { triggers: ["fever and cough","fever cough","cough and fever"], reply: "Fever with cough suggests respiratory infection. Assess oxygenation, auscultate the chest, consider chest X-ray and microbiology tests as needed." },
+  { triggers: ["what is harrison","harrison"], reply: "Harrison's Principles of Internal Medicine is a comprehensive internal medicine textbook commonly used for clinical references." }
+];
+function chatbotRespondOffline(message) {
+  const m = String(message || "").toLowerCase().trim();
+  if (!m) return "Please type a question.";
+  if (/(hi|hello|hey|good morning|good evening)/i.test(m)) return "Hello! I can recommend textbooks, summarize a book title, or answer short medical questions.";
+  if (/thank|thanks/i.test(m)) return "You're welcome — glad to help!";
+  if (/help/i.test(m)) return "Try commands like: 'recommend books for 1st year anatomy', 'summarize Gray', 'what is tachycardia', or 'search physiology'.";
+  for (const sn of faqSnippets) {
+    for (const trig of sn.triggers) {
+      if (m.includes(trig)) return sn.reply;
+    }
+  }
+  const sumMatch = m.match(/summarize\s+(.{2,120})/i);
+  if (sumMatch) {
+    const title = sumMatch[1].trim().toLowerCase();
+    for (const [subject, books] of Object.entries(datasetWithLinks)) {
+      for (const b of books) {
+        if (b.title.toLowerCase().includes(title)) {
+          return `Summary of "${b.title}": This resource covers core ${subject} concepts and clinical correlations. Use the provided PDF link for chapters and practice questions.`;
+        }
+      }
+    }
+    return `Couldn't find a book matching "${title}". Try a shorter keyword or navigate via subject chips.`;
+  }
+  if (/(recommend|suggest).*(book|textbook|books|resources)/i.test(m)) {
+    let subject = null;
+    for (const s of Object.keys(datasetWithLinks)) {
+      if (m.includes(s.toLowerCase())) { subject = s; break; }
+    }
+    const yearMatch = m.match(/(1st|2nd|3rd|final|resident|physician|student)/i);
+    const fakeProfile = { year: yearMatch ? yearMatch[0] : "", interests: subject ? [subject] : [] };
+    const recs = aiRecommendForChat(fakeProfile);
+    if (recs.length) {
+      return "Recommended: " + recs.map(r => `${r.title} (${r.subject})`).join("; ");
+    } else {
+      return "Couldn't generate recommendations. Try specifying a subject or year.";
+    }
+  }
+  const subj = findClosestSubject(m);
+  if (subj) {
+    const list = datasetWithLinks[subj].slice(0,4).map(b => b.title).join("; ");
+    return `Top ${subj} resources: ${list}. Use the search box to open PDFs.`;
+  }
+  return "Sorry — no offline answer. Try a different question or ask for suggestions by subject.";
+}
+function aiRecommendForChat(profile) {
+  const behavior = readJSON(LS_BEHAVIOR, {});
+  const all = [];
+  Object.entries(datasetWithLinks).forEach(([subject, books]) => {
+    books.forEach(b => {
+      const stats = behavior[b.id] || { opens:0, ratings:[] };
+      const avg = (stats.ratings && stats.ratings.length) ? (stats.ratings.reduce((a,c)=>a+c,0)/stats.ratings.length) : 0;
+      const score = Math.log(1 + (stats.opens || 0)) + avg;
+      all.push({ book: b, subject, score });
+    });
+  });
+  all.sort((a,b) => b.score - a.score);
+  if (profile && profile.interests && profile.interests.length) {
+    const filtered = all.filter(x => profile.interests.includes(x.subject));
+    if (filtered.length) return filtered.slice(0,6).map(x => ({ title:x.book.title, subject:x.subject }));
+  }
+  return all.slice(0,6).map(x => ({ title:x.book.title, subject:x.subject }));
+}
+chatInput.addEventListener("keyup", (e) => {
+  if (e.key === "Enter") {
+    const txt = chatInput.value.trim();
+    if (!txt) return;
+    addUserMessage(txt);
+    chatInput.value = "";
+    setTimeout(() => {
+      const resp = chatbotRespondOffline(txt);
+      addBotMessage(resp);
+    }, 200);
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (chatWindow.style.display === "flex") chatWindow.style.display = "none";
+    if (ratingPopup.style.display === "block") { ratingPopup.style.display = "none"; currentRatingTarget = null; }
+  }
+});
+document.addEventListener("click", (e) => {
+  const withinPopup = e.target.closest("#ratingPopup");
+  const isOpenBtn = e.target.closest(".open-btn");
+  if (!withinPopup && !isOpenBtn && ratingPopup.style.display === "block") {
+    ratingPopup.style.display = "none";
+    currentRatingTarget = null;
+  }
+});
+if (window.currentUser) { postLoginSetup(window.currentUser); }
+window.mtf = { datasetWithLinks, showRecommendations, displayBooksForSubject, findClosestSubject, chatbotRespondOffline, readJSON, saveJSON };
+</script>
+</body>
+</html>
